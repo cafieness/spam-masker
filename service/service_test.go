@@ -3,10 +3,13 @@ package service
 import (
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
 )
 
 type MockProducer struct {
@@ -127,4 +130,27 @@ func TestRun_ContextCancelled(t *testing.T) {
 	svc := NewService(prod, pres, new(MockLogger))
 	err := svc.Run(ctx)
 	assert.Error(t, err)
+}
+
+func TestFileProducer_ReadsRealFile(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "input.txt")
+
+	want := []string{
+		"first line",
+		"visit http://spam.com please",
+	}
+
+	err := os.WriteFile(
+		path,
+		[]byte("first line\nvisit http://spam.com please"),
+		0o600,
+	)
+	require.NoError(t, err)
+
+	producer := &FileProducer{Path: path}
+	got, err := producer.produce()
+
+	require.NoError(t, err)
+	assert.Equal(t, want, got)
 }

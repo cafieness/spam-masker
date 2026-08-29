@@ -34,10 +34,10 @@ func (f *FileProducer) produce() (lines []string, err error) {
 		}
 
 		if readErr != nil {
-			if err == io.EOF {
+			if readErr == io.EOF {
 				break
 			}
-			return nil, err
+			return nil, readErr
 		}
 	}
 

@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"fmt"
-	"log"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -56,11 +55,7 @@ func main() {
 			}
 			service := service.NewService(prod, pres, logger)
 
-			err := service.Run(ctx)
-			if err != nil {
-				fmt.Println(err)
-			}
-			return nil
+			return service.Run(ctx)
 		},
 		Flags: []cli.Flag{
 			&cli.StringFlag{
@@ -85,8 +80,8 @@ func main() {
 	}
 
 	if err := app.Run(os.Args); err != nil {
-		fmt.Println("shutting down...")
-		log.Fatal(err)
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
 	fmt.Println("shutting down...")
 
